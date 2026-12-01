@@ -1,0 +1,22 @@
+stages:
+  - security
+
+bandit-sast:
+  stage: security
+  image: python:3.12-slim
+  script:
+    - pip install bandit
+    - bandit -r ./app --ini .bandit --severity-level medium
+
+dependency-audit:
+  stage: security
+  image: python:3.12-slim
+  script:
+    - pip install pip-audit safety
+    - pip-audit -r requirements.txt --strict
+
+semgrep-sast:
+  stage: security
+  image: semgrep/semgrep
+  script:
+    - semgrep scan ./app --config p/security-audit --error
